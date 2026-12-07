@@ -57,9 +57,9 @@ const store=()=>{try{localStorage.setItem(favoritesKey,JSON.stringify([...favori
 const badges=i=>i.status==="experimental"?'<span class="badge beta tag">En prueba</span>':i.status==="acceso"?'<span class="badge restricted tag">Acceso privado</span>':"";
 function product(i){const favorite=favorites.has(i.id);return '<article class="product-card" data-id="'+safeText(i.id)+'">'+
 '<div class="product-preview"><span class="product-icon">'+svg(i.icon)+'</span><span class="product-kind">'+safeText(i.group||label[i.category])+'</span></div>'+badges(i)+
-'<h3><a href="'+safeUrl(i.url)+'" target="_blank" rel="noopener noreferrer">'+safeText(i.title)+'</a></h3>'+
+'<h3><a href="'+safeUrl(i.url)+'"'+(i.id==='empresas'?'':' target="_blank" rel="noopener noreferrer"')+'>'+safeText(i.title)+'</a></h3>'+
 '<p>'+safeText(i.description)+'</p>'+
-'<div class="product-foot"><a href="'+safeUrl(i.url)+'" target="_blank" rel="noopener noreferrer" aria-label="Abrir '+safeText(i.title)+'">Abrir recurso</a><button class="favorite-btn" type="button" data-favorite="'+safeText(i.id)+'" aria-label="'+(favorite?"Quitar de":"Guardar en")+' favoritos: '+safeText(i.title)+'" aria-pressed="'+favorite+'">'+svg("star")+'</button></div></article>'}
+'<div class="product-foot"><a href="'+safeUrl(i.url)+'"'+(i.id==='empresas'?'':' target="_blank" rel="noopener noreferrer"')+' aria-label="Abrir '+safeText(i.title)+'">Abrir recurso</a><button class="favorite-btn" type="button" data-favorite="'+safeText(i.id)+'" aria-label="'+(favorite?"Quitar de":"Guardar en")+' favoritos: '+safeText(i.title)+'" aria-pressed="'+favorite+'">'+svg("star")+'</button></div></article>'}
 function setCategory(next){category=next;onlyFavs=next==="favoritos";page=1;render();syncSearchUrl();}
 function renderChips(){if(!chips)return;const a=[["all","Todo"],["favoritos","★ Favoritos"],...Object.entries(label)];chips.innerHTML=a.map(([key,title])=>'<button type="button" class="chip" data-category="'+key+'" aria-pressed="'+(category===key)+'">'+safeText(title)+'</button>').join("")}
 function renderCats(){if(!cats)return;cats.innerHTML=Object.entries(label).map(([key,title])=>'<button class="category-tile" type="button" data-category="'+key+'"><span class="icon">'+svg(groupIcons[key])+'</span>'+safeText(title)+'</button>').join("")}
@@ -203,7 +203,7 @@ function renderPersonal(){
   const opened=recent.map(id=>catalog.find(i=>i.id===id)).filter(i=>i&&!ids.has(i.id));
   const items=[...saved,...opened].slice(0,6);
   section.hidden=!items.length;
-  grid.innerHTML=items.map(i=>'<a class="personal-link" href="'+safeUrl(i.url)+'" target="_blank" rel="noopener noreferrer"><span class="quick-icon">'+svg(i.icon)+'</span><span><strong>'+safeText(i.title)+'</strong><small>'+ (favorites.has(i.id)?"Favorito":"Abierto recientemente")+'</small></span></a>').join("");
+  grid.innerHTML=items.map(i=>'<a class="personal-link" href="'+safeUrl(i.url)+'"'+(i.id==='empresas'?'':' target="_blank" rel="noopener noreferrer"')+'><span class="quick-icon">'+svg(i.icon)+'</span><span><strong>'+safeText(i.title)+'</strong><small>'+ (favorites.has(i.id)?"Favorito":"Abierto recientemente")+'</small></span></a>').join("");
 }
 $("#clearRecent")?.addEventListener("click",()=>{recent=[];try{localStorage.removeItem(recentKey);}catch{}renderPersonal();showToast("Historial de este dispositivo borrado");});
 window.addEventListener("storage",event=>{if(event.key!==favoritesKey&&event.key!==recentKey)return;try{const saved=JSON.parse(event.newValue||"[]");if(!Array.isArray(saved))return;if(event.key===favoritesKey){favorites=new Set(saved.filter(x=>typeof x==="string"));render();renderFeatured();}else recent=saved.filter(x=>typeof x==="string").slice(0,6);renderPersonal();}catch{}});
@@ -219,7 +219,7 @@ async function loadCatalog(){
   if(retryCatalog)retryCatalog.hidden=true;
   if(loading)loading.textContent="Cargando inventario de herramientas y recursos...";
   try{
-    const response=await fetch("/ecosistema.json?v=20261121-hub2",{signal:AbortSignal.timeout(10000)});
+    const response=await fetch("/ecosistema.json?v=20261206-empresas",{signal:AbortSignal.timeout(10000)});
     if(!response.ok)throw new Error("HTTP "+response.status);
     const data=await response.json();
     if(!Array.isArray(data.items))throw new Error("Formato de catálogo");
