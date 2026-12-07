@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-21",
+  "updated": "2026-12-06",
   "source": "La Movida de SST+ — inventario editorial para portal público",
   "notes": "Estados editoriales; validar disponibilidad en tiempo real antes de marcar una herramienta como operativa.",
   "items": [
@@ -563,6 +563,18 @@
       "group": "Biblioteca pública",
       "status": "disponible",
       "featured": 0
+    },
+    {
+      "id": "empresas",
+      "title": "Movida SST+ Empresas",
+      "category": "aprendizaje",
+      "group": "Formación corporativa",
+      "description": "Capacitación online empresarial basada en IPERC, requisitos legales y DNF. Catálogo, planes y contratación.",
+      "url": "https://empresas.movidasst.com/",
+      "keywords": "empresa empresas capacitación corporativa formación SST DNF IPERC LOPCYMAT",
+      "status": "disponible",
+      "featured": 0,
+      "icon": "graduation"
     }
   ]
 }
