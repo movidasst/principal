@@ -276,11 +276,11 @@
     },
     {
       "id": "iperc",
-      "title": "IPERC multimétodo",
+      "title": "IPERC · COVENIN 4001:2026",
       "category": "herramientas",
       "group": "Evaluación de riesgos",
       "description": "Estructura la identificación de peligros, valoración de riesgos y diseño de controles.",
-      "url": "https://pp.movidasst.com/",
+      "url": "https://iperc.movidasst.com/",
       "keywords": "iperc riesgos peligros controles matriz",
       "status": "disponible",
       "featured": 2,
