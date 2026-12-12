@@ -144,3 +144,17 @@
 
 /* Acceso empresarial en la misma pestaña */
 .hub-modern .desktop-nav .hub-company-link{color:#007b85;font-weight:800;background:#eaf5f5;border:1px solid #b5d8d3}.hub-enterprise-cta{display:flex;align-items:center;gap:12px;max-width:480px;padding:13px 15px;border:1px solid #b5d8d3;border-radius:14px;background:#fff;color:#00205b;margin-top:18px;text-decoration:none}.hub-enterprise-cta strong,.hub-enterprise-cta small{display:block}.hub-enterprise-cta small{font-size:.78rem;color:#526477;line-height:1.4}.hub-enterprise-cta>span:last-child{margin-left:auto;color:#007b85;font-weight:800}.hub-enterprise-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#e4f4f4;color:#007b85;flex:none}.hub-modern .bottom-nav .hub-company-link{color:#007b85}.company-nav-icon{display:flex;align-items:center;justify-content:center}.company-nav-icon svg{width:21px;height:21px}@media(max-width:760px){.hub-modern .bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr));padding-inline:4px}.hub-modern .bottom-nav a,.hub-modern .bottom-nav button{font-size:clamp(.56rem,2.55vw,.68rem)}.hub-enterprise-cta{max-width:100%}}@media(min-width:1081px) and (max-width:1290px){.hub-modern .desktop-nav a,.hub-modern .desktop-nav button{padding-inline:7px;font-size:.78rem}.hub-modern .header-join{font-size:.78rem;padding-inline:9px}}
+
+/* Accesos visuales 2027: recursos locales, tarjetas adaptables. */
+.home-banner-sections{padding-block:24px 8px}
+.home-banner-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.home-banner-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #cce3df;border-radius:16px;background:#fff;color:#001f35;text-decoration:none;box-shadow:0 3px 12px #001f350a}
+.home-banner-card img{display:block;width:100%;height:auto;aspect-ratio:959/540;object-fit:contain;background:#eef6f6}
+.home-banner-copy{display:flex;flex-direction:column;gap:5px;padding:14px 16px 16px}
+.home-banner-copy strong{font-size:1.125rem;line-height:1.3;color:#00205b}
+.home-banner-copy span{font-size:.875rem;line-height:1.5;color:#466770}
+.home-banner-card:hover{border-color:#007b85}
+.home-banner-card:focus-visible{outline:3px solid #007b85;outline-offset:3px}
+.home-banner-note{font-size:.75rem;color:#526477;margin:10px 0 0}
+@media(max-width:900px){.home-banner-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:560px){.home-banner-grid{grid-template-columns:minmax(0,1fr)}.home-banner-sections{padding-block:20px 4px}}
