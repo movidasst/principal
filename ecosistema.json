@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-06",
+  "updated": "2026-12-12",
   "source": "La Movida de SST+ — inventario editorial para portal público",
   "notes": "Estados editoriales; validar disponibilidad en tiempo real antes de marcar una herramienta como operativa.",
   "items": [
@@ -102,6 +102,22 @@
       "status": "disponible",
       "featured": 4,
       "icon": "book"
+    },
+    {
+      "id": "nvc4001",
+      "title": "Guía NVC COVENIN 4001:2026",
+      "category": "aprendizaje",
+      "group": "Guía de estudio",
+      "description": "Estudia el proyecto de SGSST (1.ª revisión en consulta pública): 13 capítulos, 5 anexos, 35 unidades, IPERC y orientaciones para participar en SENCAMER.",
+      "url": "https://nvc4001.movidasst.com/",
+      "keywords": "covenin 4001 nvc norma venezuela consulta pública sencamer sgsst iperc guía estudio normativa",
+      "status": "disponible",
+      "featured": 0,
+      "icon": "book",
+      "tasks": [
+        "estudiar normativa",
+        "participar en consulta pública"
+      ]
     },
     {
       "id": "academia",

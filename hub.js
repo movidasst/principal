@@ -219,7 +219,7 @@ async function loadCatalog(){
   if(retryCatalog)retryCatalog.hidden=true;
   if(loading)loading.textContent="Cargando inventario de herramientas y recursos...";
   try{
-    const response=await fetch("/ecosistema.json?v=20261211-iperc",{signal:AbortSignal.timeout(10000)});
+    const response=await fetch("/ecosistema.json?v=20261212-nvc4001",{signal:AbortSignal.timeout(10000)});
     if(!response.ok)throw new Error("HTTP "+response.status);
     const data=await response.json();
     if(!Array.isArray(data.items))throw new Error("Formato de catálogo");
