@@ -180,12 +180,12 @@ function profileView(){
  const p=state.profile||{};
  const show=(label,value)=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value==null||value===''?'No informado':value)+'</dd></div>';
  return '<div class="stack">'+
- '<section class="panel"><div class="panel-head"><div><h2>Mi perfil profesional</h2><p class="subtitle">Información oficial sincronizada desde el Directorio de integrantes.</p></div><span class="chip">Solo lectura</span></div>'+
+ '<section class="panel"><div class="panel-head"><div><h2>Mi perfil profesional</h2><p class="subtitle">Información declarada por ti, sincronizada desde el Directorio. No constituye verificación de títulos.</p></div><span class="chip">Solo lectura</span></div>'+
  '<div class="profile-summary">'+avatar(true)+'<div><h3>'+esc(displayName())+'</h3><p class="subtitle">'+esc(p.carrera||'Profesional de SST')+' · '+esc(p.pais_nombre||p.pais_iso2||'País no informado')+'</p></div></div>'+
  '<dl class="detail-grid spaced">'+
  show('País',p.pais_nombre||p.pais_iso2)+show('Estado o región',p.estado)+show('Municipio o ciudad',p.municipio)+
- show('Grado de formación',p.grado)+show('Profesión o carrera',p.carrera)+show('Postgrado',p.postgrado)+
- show('Doctorado',p.doctorado)+show('Situación laboral',p.laboral)+show('Correo registrado',p.correo)+
+ show('Nivel de formación declarado',p.grado)+show('Carrera o área de formación',p.carrera)+show('Título obtenido declarado',p.titulo_obtenido)+show('Postgrado declarado',p.postgrado)+
+ show('Doctorado / postdoctorado declarado',p.doctorado)+show('Área de desempeño',p.area_desempeno)+show('Formación complementaria',p.formacion_complementaria)+show('Estudios en curso',p.estudios_en_curso)+show('Confirmación personal',p.academico_confirmado?'Declaración confirmada por ti':'Pendiente de confirmar')+show('Situación laboral',p.laboral)+show('Correo registrado',p.correo)+
  show('Teléfono',p.telefono_e164)+show('Usuario de WhatsApp',p.whatsapp_username)+
  show('LinkedIn',p.linkedin)+'</dl></section>'+
  '<section class="panel"><h2>¿Necesitas corregir o actualizar tus datos?</h2>'+
