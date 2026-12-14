@@ -161,9 +161,9 @@ function overview(d){
 function geoCredentialUrl(publicId){
  const id=String(publicId||'').trim();
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))return '';
- // GEO ya procesa ?id=UUID y abre el verificador oficial en #/credencial.
+ // El QR abre el perfil; este enlace explícito conserva el verificador oficial.
  // Nunca colocar cédula, código de integrante, JWT ni correo en la URL.
- return 'https://directorio.movidasst.com/?id='+encodeURIComponent(id)+'#/credencial';
+ return 'https://directorio.movidasst.com/?id='+encodeURIComponent(id)+'&validar=1#/credencial';
 }
 function credential(){
  const officialUrl=geoCredentialUrl(state.profile?.public_id);
