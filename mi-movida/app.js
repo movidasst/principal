@@ -3,13 +3,14 @@ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;
 const fmt=value=>new Intl.NumberFormat('es-CL').format(Number.isFinite(Number(value))?Number(value):0);
 const date=value=>{if(!value)return 'Sin fecha';const d=new Date(value);return Number.isNaN(d.valueOf())?'Sin fecha':new Intl.DateTimeFormat('es-CL',{dateStyle:'medium'}).format(d);};
 const routes=[
- ['inicio','home','Panel principal','MI ESPACIO'],['credencial','id','Mi credencial'],['perfil','user-round','Mi perfil'],
+ ['inicio','home','Panel principal','MI ESPACIO'],['credencial','id','Mi credencial'],['perfil','user-round','Mi perfil'],['visibilidad','chart','Visibilidad profesional'],
  ['puntos','chart','Mis puntos y ranking','MI RECORRIDO'],['insignias','award','Mis insignias'],['actividad','activity','Mi actividad'],
  ['aprendizaje','book','Mi aprendizaje'],['certificados','cert','Mis certificados'],['cuenta','shield','Mi cuenta y seguridad','MI CUENTA']
 ];
 const EDGE_API_BASE=document.querySelector('meta[name="mi-movida-edge-api"]')?.content?.replace(/\/$/,'')||'';
 const state={edgeAccessToken:null,edgeRefreshToken:null,photoObjectUrl:null,geoCredentialMode:'verificacion',session:null,profile:null,route:'inicio',drawer:false,tab:'movimientos',source:'Todas',scope:'general',offset:0,cache:{},error:null,busy:false,loadId:0,recoveryToken:null,channelToken:null,environment:null};
 const root=document.querySelector('#root');
+const reactionSlug=(()=>{const s=new URLSearchParams(location.search).get('reaccion')||'';return s.length<=134&&/^[a-z0-9]+(-[a-z0-9]+)*(--[a-z0-9]+)?$/.test(s)?s:'';})();
 class ApiError extends Error{constructor(message,status,code){super(message);this.status=status;this.code=code;}}
 // Datos privados solo en memoria; nunca se persisten en el navegador.
 const responseCache=new Map(),pendingReads=new Map();
@@ -82,6 +83,7 @@ function header(){
   inicio:['TU COMUNIDAD, TU RECORRIDO','Qué bueno verte, '+displayName().split(' ')[0]+'.','Tu aprendizaje, tus aportes y tus logros, en un solo lugar.'],
   credencial:['MI IDENTIDAD','Mi credencial','Tu pertenencia a La Movida de SST+, con tus datos actuales.'],
   perfil:['MI IDENTIDAD','Mi perfil profesional','Consulta tus datos. Las modificaciones se realizan únicamente en Directorio GEO.'],
+  visibilidad:['MI PERFIL EN LA COMUNIDAD','Visibilidad profesional','Consulta el alcance de tu perfil y reconoce a otros integrantes.'],
   puntos:['CADA APORTE CUENTA','Mis puntos y ranking','Tu saldo oficial y el historial de sus fuentes.'],
   insignias:['RECONOCIMIENTOS','Mis insignias','Los reconocimientos confirmados de tu recorrido.'],
   actividad:['MI PARTICIPACIÓN','Mi actividad','Tus estudios, consultas y aportes confirmados.'],
@@ -132,6 +134,7 @@ async function navigate(){
  }catch(error){if(id!==state.loadId||!state.session?.authenticated)return;state.error=error;state.busy=false;shell(failure(error));}
 }
 async function loadRoute(route,id){
+ if(route==='visibilidad'){const own=data(await requestApi('/api/me/visibility'));let reaction=null,reactionError='';if(reactionSlug)try{reaction=data(await requestApi('/api/me/profile-reaction?slug='+encodeURIComponent(reactionSlug)));}catch(e){reactionError=e.message;}return {own,reaction,reactionError};}
  if(route==='perfil'||route==='cuenta')return {profile:await getProfile()};
  if(route==='credencial')return {profile:state.profile};
  if(route==='inicio'){
@@ -237,12 +240,18 @@ function certificatesView(d){
  return '<div class="stack">'+academia+desarrollo+'</div>';
 }
 function accountView(){return '<div class="two-col"><section class="panel"><h2>Una identidad. Tu espacio.</h2><p class="subtitle">Mi Movida utiliza tu identidad actual de integrante. No almacena una contraseña nueva.</p><dl class="detail-grid spaced"><div><dt>Integrante</dt><dd>'+esc(displayName())+'</dd></div><div><dt>Correo de contacto</dt><dd>'+esc(state.profile?.correo||'No informado')+'</dd></div><div><dt>Sesión</dt><dd>Validada por el servidor</dd></div><div><dt>Vencimiento</dt><dd>'+esc(date(state.session.expires_at))+'</dd></div></dl><div class="spaced">'+note('La recuperación del acceso comunitario no cambia tu contraseña de Moodle.')+'</div></section><div class="stack"><section class="panel"><h2>Acceso y dispositivos</h2><div class="account-session">'+icon('device')+'<div class="session-info"><strong>Este navegador</strong><p>Acceso protegido mediante sesión privada.</p></div></div><button class="btn primary wide spaced" data-action="logout">Cerrar sesión '+icon('out')+'</button></section>'+recoveryChannelView()+'<section class="panel"><h2>Privacidad</h2><p class="subtitle">Revisa los datos que autorizas a mostrar públicamente.</p><div class="spaced">'+btn('Consultar mi perfil','perfil','shield','ghost')+'</div></section></div></div>';}
-const views={inicio:overview,credencial:credential,perfil:profileView,puntos:pointsView,insignias:badgesView,actividad:activityView,aprendizaje:learningView,certificados:certificatesView,cuenta:accountView};
+function visibilityView(d){
+ const o=d.own||{},r=d.reaction;
+ const card=(label,value,help)=>'<div class="panel"><span class="eyebrow">'+esc(label)+'</span><h2 style="font-size:2rem;margin:8px 0;color:#007b85">'+fmt(value)+'</h2><p class="subtitle">'+esc(help)+'</p></div>';
+ const reaction=r?'<section class="panel"><h2>Reconocer un perfil profesional</h2><h3>'+esc(r.name)+'</h3><p class="subtitle">'+esc(r.profession||'Integrante')+'</p><p><strong>'+fmt(r.likes)+' Me gusta</strong></p>'+(r.own?note('No puedes dar Me gusta a tu propio perfil.'):'<button type="button" class="btn '+(r.liked?'ghost':'primary')+'" data-action="profile-reaction">'+(r.liked?'♥ Retirar Me gusta':'♡ Me gusta')+'</button>')+' <a class="btn ghost" href="https://directorio.movidasst.com/?p='+encodeURIComponent(r.slug)+'" target="_blank" rel="noopener noreferrer">Volver al perfil</a><p class="subtitle">Un reconocimiento por integrante. No acredita competencias ni suma XP.</p></section>':d.reactionError?note(d.reactionError):'';
+ return '<div class="stack">'+reaction+'<section class="panel"><h2>Estadísticas de mi perfil</h2><p class="subtitle">Contadores acumulados desde la activación de este módulo. No representan una evaluación de tus competencias.</p></section><div class="two-col">'+card('Me gusta',o.likes,'Integrantes que mantienen su reconocimiento.')+card('Visitas',o.visits,'Consultas del perfil por navegador y día.')+card('Consultas del CV',o.cv,'Aperturas de PDF o clics al CV publicado.')+card('Compartidos',o.shares,'Acciones de compartir o copiar por navegador y día.')+'</div><section class="panel"><p class="subtitle">Las visitas, consultas y compartidos son estimaciones de actividad, deduplicadas por navegador y día. No identificamos públicamente a los visitantes. Los XP se mantienen separados.</p>'+ (state.profile?.profile_slug?'<a class="btn primary" href="https://directorio.movidasst.com/?p='+encodeURIComponent(state.profile.profile_slug)+'" target="_blank" rel="noopener noreferrer">Ver mi perfil público</a>':'')+'</section></div>';
+}
+const views={visibilidad:visibilityView,inicio:overview,credencial:credential,perfil:profileView,puntos:pointsView,insignias:badgesView,actividad:activityView,aprendizaje:learningView,certificados:certificatesView,cuenta:accountView};
 function setFormBusy(form,busy){form.querySelectorAll('button,input,select').forEach(el=>{el.disabled=busy;});}
 async function submitLogin(form){
  const f=new FormData(form),body=Object.fromEntries(['document','member_code'].map(k=>[k,String(f.get(k)||'').trim()]));
  setFormBusy(form,true);
- try{const result=data(await api('/api/session/bootstrap',{method:'POST',body:JSON.stringify(body)}));if(EDGE_API_BASE){state.edgeAccessToken=result.access_token;state.edgeRefreshToken=result.refresh_token;}form.reset();await refreshSession();if(!state.session.authenticated)throw new ApiError('No se pudo establecer una sesión segura. Vuelve a ingresar.',401);history.replaceState(null,'',state.channelToken?'#/cuenta':'#/inicio');await navigate();}
+ try{const result=data(await api('/api/session/bootstrap',{method:'POST',body:JSON.stringify(body)}));if(EDGE_API_BASE){state.edgeAccessToken=result.access_token;state.edgeRefreshToken=result.refresh_token;}form.reset();await refreshSession();if(!state.session.authenticated)throw new ApiError('No se pudo establecer una sesión segura. Vuelve a ingresar.',401);history.replaceState(null,'',state.channelToken?'#/cuenta':reactionSlug?'?reaccion='+encodeURIComponent(reactionSlug)+'#/visibilidad':'#/inicio');await navigate();}
  catch(error){const secret=form.elements.member_code;if(secret)secret.value='';renderLogin(error.message);}
 }
 async function logout(){
@@ -319,6 +328,7 @@ document.addEventListener('click',async event=>{
  const target=event.target.closest('[data-action],[data-tab]');if(!target)return;
  if(target.dataset.tab){state.tab=target.dataset.tab;if(state.tab==='ranking')await loadRanking();else renderCurrent();return;}
  const action=target.dataset.action;
+ if(action==='profile-reaction'){const r=state.cache.visibilidad?.reaction;if(!r||r.own||!state.session?.authenticated)return;target.disabled=true;try{const updated=data(await requestApi('/api/me/profile-reaction?slug='+encodeURIComponent(r.slug),{method:'POST',body:JSON.stringify({liked:!r.liked})}));if(state.session?.authenticated&&state.route==='visibilidad'){state.cache.visibilidad.reaction=updated;renderCurrent();toast(updated.liked?'Me gusta registrado.':'Me gusta retirado.');}}catch(e){toast(e.message);target.disabled=false;}return;}
  if(action==='confirm-channel'){await confirmRecoveryChannel(target);return;}
  if(action==='geo-credential-verify'){state.geoCredentialMode='verificacion';renderCurrent();return;}
  if(action==='geo-credential-access'){state.geoCredentialMode='acceso';renderCurrent();return;}
