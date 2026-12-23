@@ -184,10 +184,10 @@ function profileView(){
  const show=(label,value)=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value==null||value===''?'No informado':value)+'</dd></div>';
  return '<div class="stack">'+
  '<section class="panel"><div class="panel-head"><div><h2>Mi perfil profesional</h2><p class="subtitle">Información declarada por ti, sincronizada desde el Directorio. No constituye verificación de títulos.</p></div><span class="chip">Solo lectura</span></div>'+
- '<div class="profile-summary">'+avatar(true)+'<div><h3>'+esc(displayName())+'</h3><p class="subtitle">'+esc(p.carrera||'Profesional de SST')+' · '+esc(p.pais_nombre||p.pais_iso2||'País no informado')+'</p></div></div>'+
+ '<div class="profile-summary">'+avatar(true)+'<div><h3>'+esc(displayName())+'</h3><p class="subtitle">'+esc((p.academico_confirmado&&p.titulo_obtenido)||p.carrera||'Profesional de SST')+' · '+esc(p.pais_nombre||p.pais_iso2||'País no informado')+'</p></div></div>'+
  '<dl class="detail-grid spaced">'+
  show('País',p.pais_nombre||p.pais_iso2)+show('Estado o región',p.estado)+show('Municipio o ciudad',p.municipio)+
- show('Nivel de formación declarado',p.grado)+show('Carrera o área de formación',p.carrera)+show('Título obtenido declarado',p.titulo_obtenido)+show('Postgrado declarado',p.postgrado)+
+ show('Nivel de formación declarado',p.grado)+show('Carrera o área de formación',p.carrera)+show('Título obtenido declarado',p.titulo_obtenido)+show('Postgrados declarados',p.postgrados?.join(' · ')||p.postgrado)+
  show('Doctorado / postdoctorado declarado',p.doctorado)+show('Área de desempeño',p.area_desempeno)+show('Formación complementaria',p.formacion_complementaria)+show('Estudios en curso',p.estudios_en_curso)+show('Confirmación personal',p.academico_confirmado?'Declaración confirmada por ti':'Pendiente de confirmar')+show('Situación laboral',p.laboral)+show('Correo registrado',p.correo)+
  show('Teléfono',p.telefono_e164)+show('Usuario de WhatsApp',p.whatsapp_username)+
  show('LinkedIn',p.linkedin)+'</dl></section>'+
@@ -301,6 +301,10 @@ window.addEventListener('message',async event=>{
   const [card,xpResult]=await Promise.allSettled([api('/api/me/credential-card'),api('/api/me/xp?scope=general')]);
   if(card.status!=='fulfilled')throw card.reason;
   const credentialData={...data(card.value)};
+  const profile=state.profile;
+  if(profile?.public_id&&profile.public_id===credentialData.public_id){
+   for(const key of ['grado','carrera','titulo_obtenido','academico_confirmado','tipo_titulo','postgrados','postgrado','doctorado','area_desempeno'])if(key in profile)credentialData[key]=profile[key];
+  }
   if(!state.session?.authenticated||state.route!=='credencial'||String(credentialData.public_id||'').toLowerCase()!==id)throw new Error('La credencial no corresponde a esta sesión.');
   // Los puntos se leen de la sesión actual; el diseño y QR se pintan exclusivamente en GEO.
   try{
